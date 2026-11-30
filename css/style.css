@@ -81,6 +81,7 @@ h1 {
   border-radius: 4px;
   font-size: clamp(24px, 7vw, 46px);
   font-weight: 700;
+  background: #ff7aac;
 }
 
 .tile-2 { background: #fff; border: 1px solid #ffc2d9; }
