@@ -2,6 +2,9 @@ const board = Array.from({ length: 4 }, () => Array(4).fill(0));
 let score = 0;
 let previousState = null;
 let gameOver = false;
+let resultSaved = false;
+let leadersOpen = false;
+let records = [];
 
 const gridElement = document.getElementById('grid');
 const tilesElement = document.getElementById('tiles');
@@ -43,6 +46,9 @@ function renderBoard() {
   undoButton.disabled = previousState === null || gameOver;
   gameOverElement.hidden = !gameOver;
   document.getElementById('final-score').textContent = score;
+  document.getElementById('result-form').hidden = resultSaved;
+  document.getElementById('saved-message').hidden = !resultSaved;
+  saveSession();
 }
 
 function mergeLine(line) {
@@ -72,7 +78,7 @@ function mergeLine(line) {
 }
 
 function moveTiles(direction) {
-  if (gameOver) {
+  if (gameOver || leadersOpen) {
     return false;
   }
   const savedState = { board: board.map(row => row.slice()), score };
@@ -153,12 +159,15 @@ function startNewGame() {
   score = 0;
   previousState = null;
   gameOver = false;
+  resultSaved = false;
+  document.getElementById('player-name').value = '';
+  document.getElementById('name-error').textContent = '';
   addRandomTiles(1 + Math.floor(Math.random() * 3));
   renderBoard();
 }
 
 function undoMove() {
-  if (previousState === null || gameOver) {
+  if (previousState === null || gameOver || leadersOpen) {
     return;
   }
   for (let row = 0; row < board.length; row++) {
@@ -170,6 +179,9 @@ function undoMove() {
 }
 
 function handleKeyDown(event) {
+  if (leadersOpen || gameOver || ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target?.tagName) || event.target?.isContentEditable) {
+    return;
+  }
   const directions = {
     ArrowLeft: 'left',
     ArrowRight: 'right',
@@ -184,9 +196,148 @@ function handleKeyDown(event) {
   moveTiles(direction);
 }
 
+function readStorage(key) {
+  try {
+    const value = localStorage.getItem(key);
+    return value === null ? null : JSON.parse(value);
+  } catch {
+    document.getElementById('storage-message').textContent = 'Сохранение недоступно или повреждено. Игра продолжит работать без гарантии сохранения.';
+    return null;
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch {
+    document.getElementById('storage-message').textContent = 'Браузер не разрешил сохранение. Данные могут пропасть после закрытия страницы.';
+    return false;
+  }
+}
+
+function saveSession() {
+  writeStorage('2048-session', { board, score, previousState, resultSaved });
+}
+
+function validBoard(value) {
+  return Array.isArray(value) && value.length === 4 && value.every(row =>
+    Array.isArray(row) && row.length === 4 && row.every(number =>
+      Number.isSafeInteger(number) && (number === 0 || (number >= 2 && Number.isInteger(Math.log2(number))))));
+}
+
+function validState(value) {
+  return value && validBoard(value.board) && Number.isSafeInteger(value.score) && value.score >= 0;
+}
+
+function restoreSession() {
+  const session = readStorage('2048-session');
+  if (!validState(session) || !session.board.flat().some(value => value !== 0)) {
+    return false;
+  }
+  for (let row = 0; row < board.length; row++) {
+    board[row] = session.board[row].slice();
+  }
+  score = session.score;
+  previousState = validState(session.previousState) ? session.previousState : null;
+  gameOver = !hasAvailableMoves();
+  resultSaved = gameOver && session.resultSaved === true;
+  renderBoard();
+  return true;
+}
+
+function loadRecords() {
+  const savedRecords = readStorage('2048-records');
+  if (Array.isArray(savedRecords)) {
+    records = savedRecords.filter(record => record && typeof record.name === 'string' &&
+      record.name.trim().length > 0 && record.name.length <= 30 &&
+      Number.isSafeInteger(record.score) && record.score >= 0 &&
+      typeof record.date === 'string' && Number.isFinite(Date.parse(record.date)));
+  }
+  records.sort((first, second) => second.score - first.score || Date.parse(first.date) - Date.parse(second.date));
+  records = records.slice(0, 10);
+}
+
+function renderRecords() {
+  const body = document.getElementById('records');
+  body.replaceChildren();
+  for (const record of records) {
+    const row = document.createElement('tr');
+    for (const value of [record.name, record.score, new Date(record.date).toLocaleDateString('ru-RU')]) {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+      row.append(cell);
+    }
+    body.append(row);
+  }
+  document.getElementById('empty-records').hidden = records.length > 0;
+}
+
+function saveResult(event) {
+  event.preventDefault();
+  if (!gameOver || resultSaved) {
+    return;
+  }
+  const name = document.getElementById('player-name').value.trim();
+  const error = document.getElementById('name-error');
+  if (name.length === 0 || name.length > 30) {
+    error.textContent = 'Введите имя от 1 до 30 символов.';
+    return;
+  }
+  const nextRecords = [...records, { name, score, date: new Date().toISOString() }];
+  nextRecords.sort((first, second) => second.score - first.score || Date.parse(first.date) - Date.parse(second.date));
+  if (!writeStorage('2048-records', nextRecords.slice(0, 10))) {
+    error.textContent = 'Не удалось сохранить результат. Проверьте разрешения браузера.';
+    return;
+  }
+  records = nextRecords.slice(0, 10);
+  resultSaved = true;
+  error.textContent = '';
+  renderRecords();
+  renderBoard();
+}
+
+function toggleLeaders(open) {
+  leadersOpen = open;
+  document.getElementById('leaderboard').hidden = !open;
+  document.getElementById('play-area').hidden = open;
+  document.getElementById('show-leaders').setAttribute('aria-expanded', String(open));
+  document.getElementById(open ? 'close-leaders' : 'show-leaders').focus();
+}
+
+let swipeStart = null;
+const boardElement = document.querySelector('.board');
+boardElement.addEventListener('pointerdown', event => {
+  if (gameOver || leadersOpen || event.isPrimary === false || event.button !== 0 || event.target.closest('button, input, form')) {
+    return;
+  }
+  swipeStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+  boardElement.setPointerCapture(event.pointerId);
+});
+boardElement.addEventListener('pointerup', event => {
+  if (!swipeStart || event.pointerId !== swipeStart.id) {
+    return;
+  }
+  const dx = event.clientX - swipeStart.x;
+  const dy = event.clientY - swipeStart.y;
+  swipeStart = null;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 30) {
+    return;
+  }
+  moveTiles(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+});
+boardElement.addEventListener('pointercancel', () => { swipeStart = null; });
+
 createGrid();
-startNewGame();
+loadRecords();
+renderRecords();
+if (!restoreSession()) {
+  startNewGame();
+}
 undoButton.addEventListener('click', undoMove);
 document.getElementById('new-game').addEventListener('click', startNewGame);
 document.getElementById('restart').addEventListener('click', startNewGame);
+document.getElementById('result-form').addEventListener('submit', saveResult);
+document.getElementById('show-leaders').addEventListener('click', () => toggleLeaders(true));
+document.getElementById('close-leaders').addEventListener('click', () => toggleLeaders(false));
 document.addEventListener('keydown', handleKeyDown);

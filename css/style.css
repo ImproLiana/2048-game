@@ -118,3 +118,28 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 }
 .game-over[hidden] { display: none; }
 .game-over h2 { margin: 0; }
+
+[hidden] { display: none !important; }
+#show-leaders { margin-bottom: 16px; }
+.board { touch-action: none; user-select: none; }
+#leaderboard { padding: 20px; background: white; border: 1px solid var(--ink); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 20px; }
+th, td { padding: 10px 4px; text-align: left; border-bottom: 1px solid #e8dce2; overflow-wrap: anywhere; }
+#result-form { width: min(100%, 300px); }
+label { display: block; margin-bottom: 8px; }
+input { width: 100%; min-width: 0; padding: 10px; font: inherit; border: 1px solid var(--ink); border-radius: 4px; }
+#name-error { color: #a00039; font-size: 14px; }
+.game-over { overflow-y: auto; }
+.game-over p { margin: 10px 0; }
+#storage-message { font-size: 14px; line-height: 1.5; }
+@media (max-width: 600px) {
+  :root { --gap: 8px; }
+  .game { margin: 24px auto; }
+  .header { padding: 16px; }
+  .intro { font-size: 16px; }
+  .actions button { flex: 1; padding-inline: 8px; }
+  .game-over { justify-content: flex-start; }
+  .game-over h2 { font-size: 22px; }
+  .game-over button { padding: 10px 12px; }
+  th, td { font-size: 14px; }
+}

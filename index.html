@@ -17,6 +17,8 @@
       <div class="score"><span>Счёт</span><strong id="score" aria-live="polite">0</strong></div>
     </div>
     <p class="intro">Маленькие числа. Большие возможности.</p>
+    <button id="show-leaders" type="button" aria-expanded="false" aria-controls="leaderboard">Таблица рекордов</button>
+    <div id="play-area">
     <div class="actions">
       <button id="new-game" type="button">Новая игра</button>
       <button id="undo" type="button" disabled>Отменить ход</button>
@@ -27,10 +29,28 @@
       <div class="game-over" id="game-over" role="status" hidden>
         <h2>Игра окончена</h2>
         <p>Нет доступных ходов. Счёт: <strong id="final-score">0</strong></p>
+        <form id="result-form">
+          <label for="player-name">Ваше имя</label>
+          <input id="player-name" name="name" maxlength="30" required autocomplete="nickname" aria-describedby="name-error">
+          <p id="name-error" role="alert"></p>
+          <button type="submit">Сохранить результат</button>
+        </form>
+        <p id="saved-message" hidden>Ваш рекорд сохранен</p>
         <button id="restart" type="button">Начать заново</button>
       </div>
     </section>
-    <p class="stage">Управление: стрелки на клавиатуре. Можно отменить последний ход, пока игра не окончена.</p>
+    <p class="stage">Управление: стрелки на клавиатуре. На телефоне — свайпы по полю. Можно отменить последний ход, пока игра не окончена.</p>
+    </div>
+    <section id="leaderboard" hidden aria-labelledby="leaders-title">
+      <h2 id="leaders-title">Топ-10 рекордов</h2>
+      <table>
+        <thead><tr><th scope="col">Имя</th><th scope="col">Очки</th><th scope="col">Дата</th></tr></thead>
+        <tbody id="records"></tbody>
+      </table>
+      <p id="empty-records">Пока нет сохранённых результатов.</p>
+      <button id="close-leaders" type="button">Вернуться к игре</button>
+    </section>
+    <p id="storage-message" role="status"></p>
   </main>
 </body>
 </html>
