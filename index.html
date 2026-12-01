@@ -17,11 +17,20 @@
       <div class="score"><span>Счёт</span><strong id="score" aria-live="polite">0</strong></div>
     </div>
     <p class="intro">Маленькие числа. Большие возможности.</p>
+    <div class="actions">
+      <button id="new-game" type="button">Новая игра</button>
+      <button id="undo" type="button" disabled>Отменить ход</button>
+    </div>
     <section class="board" aria-label="Игровое поле 4 на 4">
       <div class="grid" id="grid" aria-hidden="true"></div>
       <div class="tiles" id="tiles"></div>
+      <div class="game-over" id="game-over" role="status" hidden>
+        <h2>Игра окончена</h2>
+        <p>Нет доступных ходов. Счёт: <strong id="final-score">0</strong></p>
+        <button id="restart" type="button">Начать заново</button>
+      </div>
     </section>
-    <p class="stage">Управление: стрелки на клавиатуре. Новые плитки и начисление очков появятся на следующем этапе.</p>
+    <p class="stage">Управление: стрелки на клавиатуре. Можно отменить последний ход, пока игра не окончена.</p>
   </main>
 </body>
 </html>

@@ -89,3 +89,32 @@ h1 {
 .tile-8 { background: #ffadcb; }
 .tile-16 { background: #ff7aac; }
 .stage { font-size: 14px; line-height: 1.5; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+button {
+  padding: 12px 18px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: var(--ink);
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover { background: #35313b; }
+button:disabled { opacity: 0.4; cursor: default; }
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.game-over {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 94%);
+  text-align: center;
+}
+.game-over[hidden] { display: none; }
+.game-over h2 { margin: 0; }
