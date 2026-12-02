@@ -49,6 +49,7 @@ function renderBoard(newCells = [], mergedCells = []) {
       tile.append(face);
       tile.style.setProperty('--tile-hue', (Math.log2(value) * 37 + 300) % 360);
       tile.dataset.digits = String(value).length;
+      tile.style.setProperty('--number-size', `${Math.min(44, 115 / String(value).length)}cqw`);
       tile.style.setProperty('--row', row);
       tile.style.setProperty('--column', column);
       tile.setAttribute('aria-label', `Строка ${row + 1}, столбец ${column + 1}: ${value}`);
@@ -58,6 +59,7 @@ function renderBoard(newCells = [], mergedCells = []) {
   scoreElement.textContent = score;
   undoButton.disabled = previousState === null || gameOver;
   gameOverElement.hidden = !gameOver;
+  boardElement.style.setProperty('touch-action', gameOver ? 'pan-y' : 'none');
   document.getElementById('final-score').textContent = score;
   document.getElementById('result-form').hidden = resultSaved;
   document.getElementById('saved-message').hidden = !resultSaved;
@@ -229,6 +231,7 @@ function hasAvailableMoves() {
 
 function startNewGame() {
   stopAnimation();
+  swipeStart = null;
   for (const row of board) {
     row.fill(0);
   }
@@ -374,6 +377,7 @@ function saveResult(event) {
 }
 
 function toggleLeaders(open) {
+  swipeStart = null;
   leadersOpen = open;
   document.getElementById('leaderboard').hidden = !open;
   document.getElementById('play-area').hidden = open;
@@ -403,6 +407,7 @@ boardElement.addEventListener('pointerup', event => {
   moveTiles(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
 });
 boardElement.addEventListener('pointercancel', () => { swipeStart = null; });
+boardElement.addEventListener('lostpointercapture', () => { swipeStart = null; });
 
 createGrid();
 loadRecords();
